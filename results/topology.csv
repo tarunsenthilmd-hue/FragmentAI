@@ -1,0 +1,4 @@
+isomer,closure_type,short_ring_path_edges,long_ring_path_edges,shortest_new_cycle,nitrilium_smiles,fused_smiles,water_loss_mz
+ortho,fused,1,5,5,CC#[N+]c1ccccc1O,Cc1[nH+]c2ccccc2o1,134.06004029609
+meta,bridged,2,4,6,CC#[N+]c1cccc(O)c1,,134.06004029609
+para,bridged,3,3,7,CC#[N+]c1ccc(O)cc1,,134.06004029609

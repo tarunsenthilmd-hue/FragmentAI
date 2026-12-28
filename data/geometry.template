@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FragmentAI · Approach geometry</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3%;max-width:1220px;background:#f2f4f6;color:#182d43;font:16px/1.5 system-ui}
+h1{font-size:clamp(27px,4vw,44px);letter-spacing:-1.6px;margin:6px 0}h2{font-size:19px;margin:0 0 8px}
+header{font-size:13px;letter-spacing:2px;font-weight:700;color:#08736b}section,.bar{background:white;border:1px solid #dce3e7;padding:20px;border-radius:15px;margin-top:16px;overflow:auto}
+.bar{display:flex;gap:24px;flex-wrap:wrap;align-items:center}.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+select,button{border:1px solid #b1c5cd;border-radius:7px;padding:8px;background:#fff;font:inherit;color:inherit}
+input{display:block;accent-color:#08736b;width:180px}button{cursor:pointer}small,p{color:#4a6175}p{margin:8px 0}
+svg,canvas{width:100%;display:block}canvas{touch-action:none;cursor:grab;background:#f7f9fb;border-radius:10px;margin:8px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px;border-bottom:1px solid #edf1f3}th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:#516578}output{font-weight:700}#stats{font-weight:600;font-size:16px}
+@media(max-width:840px){.cols{display:block}.bar{gap:12px}section{padding:13px}}
+</style>
+<header>FRAGMENTAI &nbsp; / &nbsp; 05 &nbsp; • &nbsp; HYDROXYACETANILIDES</header>
+<h1>Can the phenolic oxygen approach?</h1>
+<p>Compare the phenolic O ··· carbonyl C distance and the O ··· C=O angle for each substitution pattern. The carbonyl carbon is the vertex.</p>
+<div class="bar">
+<label>Model <select id="state"><option>O-protonated</option><option>neutral</option></select></label>
+<label>Distance ≤ <output id="dv"></output><input id="dist" type="range" min="2.5" max="7" step=".1"></label>
+<label>Angle <output id="av"></output><input id="band" type="range" min="0" max="75" step=".5"></label>
+<button id="reset">Reset window</button></div>
+<div class="cols">
+<section><h2>Distance versus angle</h2><div id="legend"></div>
+<svg viewBox="0 0 570 340" id="plot"></svg>
+<small>Shading marks the selected window. Each dot represents a cluster. Some dots overlap. Click a dot to inspect its structure.</small></section>
+<section><h2>Inspect a representative</h2><select id="pick" aria-label="Select representative"></select>
+<canvas width="900" height="520" id="mol"></canvas><div id="stats"></div>
+<small>Drag to rotate. The dashed line is the measured gap. Red O · blue N · gray C · white H. Values use 3D coordinates.</small></section></div>
+<section><h2>How many meet both conditions?</h2><table><thead><tr><th>Isomer</th><th>Shortest gap</th><th>Angle there</th><th>Hits / converged</th><th>Hits / clusters</th></tr></thead><tbody id="tab"></tbody></table>
+<p id="note"></p><small>Repeated embeddings can reach the same local minimum. Neither fraction estimates a reaction probability.</small></section>
+<section><h2>How to interpret the screen</h2>
+<p>The 107.5° reference describes a possible carbonyl attack direction. The chosen distance and angle bounds are exploratory. A close contact can point away from the desired trajectory. A structure outside the window may still reorganize during a collision.</p>
+<p>Only the ortho isomer has the connectivity for the proposed five-membered closure. The other two provide geometric controls. The O-protonated model puts H on the carbonyl oxygen. The neutral form is a comparison. This calculation does not choose the actual protonation site or model proton transfer.</p>
+<small id="method"></small></section>
+<script>
+const D=__DATA__, $=id=>document.getElementById(id),colors={ortho:'#00796c',meta:'#b55219',para:'#6157b5'};
+let list=[],yaw=0,pitch=0;
+function reset(){$('dist').value=D.cutoff;$('band').value=D.band;update()}
+function update(){
+ const d=+$('dist').value,b=+$('band').value,ok=r=>r.distance_A<=d&&Math.abs(r.angle_deg-D.target)<=b;
+ $('dv').textContent=d.toFixed(1)+' Å';$('av').textContent=D.target+'° ± '+b+'°';
+ const x=v=>58+(v-2)*98,y=v=>290-v*1.47;
+ let s='<rect x="58" y="'+y(Math.min(180,D.target+b))+'" width="'+(x(d)-58)+'" height="'+(y(D.target-b)-y(Math.min(180,D.target+b)))+'" fill="#dfefe8"/>';
+ for(let i=0;i<=180;i+=30)s+='<path stroke="#dce3e7" d="M58 '+y(i)+'h490"/><text x="47" text-anchor="end" y="'+(y(i)+5)+'">'+i+'°</text>';
+ for(let i=2;i<=7;i++)s+='<text x="'+x(i)+'" y="310" text-anchor="middle">'+i+'</text>';
+ s+='<text x="303" y="334" text-anchor="middle">O ··· C distance (Å)</text><path stroke="#648a80" stroke-dasharray="5 4" d="M58 '+y(D.target)+'h490"/>';
+ let t='',options='',count=0,total=0;
+ list=[];
+ for(const g of D.groups.filter(g=>g.state===$('state').value)){
+ const reps=g.rows.filter(r=>r.id===r.representative), near=g.rows.reduce((a,b)=>a.distance_A<b.distance_A?a:b);
+ count+=g.rows.filter(ok).length;total+=g.rows.length;
+ t+='<tr><td style="color:'+colors[g.name]+'">'+g.name+'</td><td>'+near.distance_A.toFixed(3)+' Å</td><td>'+near.angle_deg.toFixed(1)+'°</td><td>'+g.rows.filter(ok).length+' / '+g.rows.length+'</td><td>'+reps.filter(ok).length+' / '+reps.length+'</td></tr>';
+ for(const r of reps){
+ const i=list.push([g,r])-1;
+ options+='<option value="'+i+'">'+g.name+' #'+r.id+' · ΔE '+r.relative_kcal_mol.toFixed(2)+' kcal/mol</option>';
+ s+='<circle style="cursor:pointer" onclick="choose('+i+')" cx="'+x(r.distance_A)+'" cy="'+y(r.angle_deg)+'" r="6" fill="'+colors[g.name]+'" stroke="white"><title>'+g.name+' #'+r.id+'</title></circle>';
+ }}
+ $('note').textContent=count+' of '+total+' converged samples fall inside this window.';
+ $('tab').innerHTML=t;$('plot').innerHTML=s;
+ let old=$('pick').selectedIndex;$('pick').innerHTML=options;$('pick').selectedIndex=Math.max(0,old);draw()
+}
+function choose(i){$('pick').selectedIndex=i;yaw=pitch=0;draw()}
+const cv=$('mol'),ctx=cv.getContext('2d');
+function draw(){
+ const [g,r]=list[$('pick').selectedIndex],xyz=g.coords[r.id],co=Math.cos,si=Math.sin;
+ const points=xyz.map(([x,y,z])=>{let w=z*co(yaw)-x*si(yaw);return [x*co(yaw)+z*si(yaw),y*co(pitch)-w*si(pitch),y*si(pitch)+w*co(pitch)]});
+ let scale=Math.min(92,220/Math.max(...points.map(p=>Math.abs(p[1]))),400/Math.max(...points.map(p=>Math.abs(p[0]))));
+ let p=points.map(([x,y,z])=>[450+x*scale,260+y*scale,z]);
+ ctx.clearRect(0,0,900,520);
+ function line(a,b,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...p[a].slice(0,2));ctx.lineTo(...p[b].slice(0,2));ctx.stroke()}
+ for(const [a,b] of g.bonds)line(a,b,'#97a8b4',8);
+ let [a,b,c]=g.idx;line(b,c,'#147269',10);ctx.setLineDash([12,8]);line(a,b,'#ce7929',6);ctx.setLineDash([]);
+ for(const i of p.map((_,i)=>i).sort((i,j)=>p[i][2]-p[j][2])){
+ const [x,y]=p[i],e=g.atoms[i];ctx.fillStyle={O:'#cf4541',C:'#405467',N:'#345ed1',H:'#fff'}[e];ctx.strokeStyle=g.idx.includes(i)?'#e89837':'#9aacbc';ctx.lineWidth=g.idx.includes(i)?5:2;
+ ctx.beginPath();ctx.arc(x,y,e=='H'?11:21,0,7);ctx.fill();ctx.stroke();
+ if(e!='H'){ctx.font='bold 22px sans-serif';ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(e,x,y+8)}
+ }
+ $('stats').textContent=r.distance_A.toFixed(3)+' Å   ·   '+r.angle_deg.toFixed(1)+'°   ·   ΔE '+r.relative_kcal_mol.toFixed(2)+' kcal/mol'
+}
+let drag=null;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.013;pitch+=(e.clientY-drag[1])*.013;drag=[e.clientX,e.clientY];draw()};
+cv.onlostpointercapture=()=>drag=null;
+$('legend').innerHTML=Object.keys(colors).map(n=>'<b style="color:'+colors[n]+'">● '+n+'</b>').join(' &nbsp; ');
+$('method').textContent='RDKit '+D.version+' · ETKDGv3 · '+D.N+' attempts per group · seed '+D.seed+' · MMFF94s. ΔE is relative to the lowest sampled minimum within each isomer and state. Greedy clusters use fixed atom correspondence and '+D.rms+' Å RMSD on heavy atoms and N/O hydrogens. Clusters may include symmetry equivalents. No barriers or ion yields were calculated.';
+$('state').onchange=()=>{$('pick').selectedIndex=0;update();choose(0)};$('pick').onchange=()=>choose($('pick').selectedIndex);
+$('dist').oninput=$('band').oninput=update;$('reset').onclick=reset;reset();
+</script>

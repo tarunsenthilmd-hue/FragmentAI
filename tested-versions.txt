@@ -1,0 +1,4 @@
+networkx==3.7
+numpy==2.3.5
+pillow==13.0.0
+rdkit==2026.9.3

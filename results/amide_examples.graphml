@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d6" for="edge" attr.name="da" attr.type="double" />
+  <key id="d5" for="edge" attr.name="loss_smiles" attr.type="string" />
+  <key id="d4" for="edge" attr.name="loss" attr.type="string" />
+  <key id="d3" for="edge" attr.name="rule" attr.type="string" />
+  <key id="d2" for="node" attr.name="formula" attr.type="string" />
+  <key id="d1" for="node" attr.name="mz" attr.type="double" />
+  <key id="d0" for="node" attr.name="name" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="CC(=O)[NH2+]c1ccc(O)cc1">
+      <data key="d0">Acetaminophen</data>
+      <data key="d1">152.07060498009</data>
+      <data key="d2">C8H10NO2+</data>
+    </node>
+    <node id="[NH3+]c1ccc(O)cc1">
+      <data key="d1">110.06004029609</data>
+      <data key="d2">C6H8NO+</data>
+    </node>
+    <node id="OC1=CC=[C+]C=C1">
+      <data key="d1">93.03349120009</data>
+      <data key="d2">C6H5O+</data>
+    </node>
+    <node id="CC#[N+]c1ccc(O)cc1">
+      <data key="d1">134.06004029609</data>
+      <data key="d2">C8H8NO+</data>
+    </node>
+    <node id="CC(=O)[NH2+]c1ccccc1">
+      <data key="d0">Acetanilide</data>
+      <data key="d1">136.07569036009</data>
+      <data key="d2">C8H10NO+</data>
+    </node>
+    <node id="[NH3+]c1ccccc1">
+      <data key="d1">94.06512567608999</data>
+      <data key="d2">C6H8N+</data>
+    </node>
+    <node id="[C+]1=CC=CC=C1">
+      <data key="d1">77.03857658009</data>
+      <data key="d2">C6H5+</data>
+    </node>
+    <node id="CC#[N+]c1ccccc1">
+      <data key="d1">118.06512567608999</data>
+      <data key="d2">C8H8N+</data>
+    </node>
+    <node id="CCC(=O)[NH2+]c1ccccc1">
+      <data key="d0">Propanilide</data>
+      <data key="d1">150.09134042409</data>
+      <data key="d2">C9H12NO+</data>
+    </node>
+    <node id="CCC#[N+]c1ccccc1">
+      <data key="d1">132.08077574009</data>
+      <data key="d2">C9H10N+</data>
+    </node>
+    <node id="CC(C)C(=O)[NH2+]c1ccccc1">
+      <data key="d0">Isobutyranilide</data>
+      <data key="d1">164.10699048809</data>
+      <data key="d2">C10H14NO+</data>
+    </node>
+    <node id="CC(C)C#[N+]c1ccccc1">
+      <data key="d1">146.09642580409</data>
+      <data key="d2">C10H12N+</data>
+    </node>
+    <node id="CC(C)(C)C(=O)[NH2+]c1ccccc1">
+      <data key="d0">Pivalanilide</data>
+      <data key="d1">178.12264055209</data>
+      <data key="d2">C11H16NO+</data>
+    </node>
+    <node id="CC(C)(C)C#[N+]c1ccccc1">
+      <data key="d1">160.11207586809</data>
+      <data key="d2">C11H14N+</data>
+    </node>
+    <edge source="CC(=O)[NH2+]c1ccc(O)cc1" target="[NH3+]c1ccc(O)cc1">
+      <data key="d3">ketene_loss</data>
+      <data key="d4">C2H2O</data>
+      <data key="d5">C=C=O</data>
+      <data key="d6">42.010564684</data>
+    </edge>
+    <edge source="CC(=O)[NH2+]c1ccc(O)cc1" target="CC#[N+]c1ccc(O)cc1">
+      <data key="d3">dehydration</data>
+      <data key="d4">H2O</data>
+      <data key="d5">O</data>
+      <data key="d6">18.010564684</data>
+    </edge>
+    <edge source="[NH3+]c1ccc(O)cc1" target="OC1=CC=[C+]C=C1">
+      <data key="d3">ammonia_loss</data>
+      <data key="d4">NH3</data>
+      <data key="d5">N</data>
+      <data key="d6">17.026549096</data>
+    </edge>
+    <edge source="CC(=O)[NH2+]c1ccccc1" target="[NH3+]c1ccccc1">
+      <data key="d3">ketene_loss</data>
+      <data key="d4">C2H2O</data>
+      <data key="d5">C=C=O</data>
+      <data key="d6">42.010564684</data>
+    </edge>
+    <edge source="CC(=O)[NH2+]c1ccccc1" target="CC#[N+]c1ccccc1">
+      <data key="d3">dehydration</data>
+      <data key="d4">H2O</data>
+      <data key="d5">O</data>
+      <data key="d6">18.010564684</data>
+    </edge>
+    <edge source="[NH3+]c1ccccc1" target="[C+]1=CC=CC=C1">
+      <data key="d3">ammonia_loss</data>
+      <data key="d4">NH3</data>
+      <data key="d5">N</data>
+      <data key="d6">17.026549096</data>
+    </edge>
+    <edge source="CCC(=O)[NH2+]c1ccccc1" target="[NH3+]c1ccccc1">
+      <data key="d3">ketene_loss</data>
+      <data key="d4">C3H4O</data>
+      <data key="d5">CC=C=O</data>
+      <data key="d6">56.026214748</data>
+    </edge>
+    <edge source="CCC(=O)[NH2+]c1ccccc1" target="CCC#[N+]c1ccccc1">
+      <data key="d3">dehydration</data>
+      <data key="d4">H2O</data>
+      <data key="d5">O</data>
+      <data key="d6">18.010564684</data>
+    </edge>
+    <edge source="CC(C)C(=O)[NH2+]c1ccccc1" target="[NH3+]c1ccccc1">
+      <data key="d3">ketene_loss</data>
+      <data key="d4">C4H6O</data>
+      <data key="d5">CC(C)=C=O</data>
+      <data key="d6">70.041864812</data>
+    </edge>
+    <edge source="CC(C)C(=O)[NH2+]c1ccccc1" target="CC(C)C#[N+]c1ccccc1">
+      <data key="d3">dehydration</data>
+      <data key="d4">H2O</data>
+      <data key="d5">O</data>
+      <data key="d6">18.010564684</data>
+    </edge>
+    <edge source="CC(C)(C)C(=O)[NH2+]c1ccccc1" target="CC(C)(C)C#[N+]c1ccccc1">
+      <data key="d3">dehydration</data>
+      <data key="d4">H2O</data>
+      <data key="d5">O</data>
+      <data key="d6">18.010564684</data>
+    </edge>
+  </graph>
+</graphml>

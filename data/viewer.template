@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FragmentAI · Aryl–N rotation</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#193344;max-width:1240px;margin:auto;padding:3%;background:#f1f4f3}
+h1{font-size:clamp(26px,4vw,44px);letter-spacing:-1.5px;margin:5px 0}h2{font-size:19px;margin:0 0 8px}
+header{font-size:12px;font-weight:800;letter-spacing:2px;color:#006959}
+p{margin:6px 0 12px}small,p{color:#476272}
+section{padding:20px;background:white;border-radius:16px;margin-top:16px;min-width:0;border:1px solid #dfe6e6}
+.flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cols{display:grid;grid-template-columns:1.34fr 1fr;gap:16px}
+select,button{background:white;color:#143343;cursor:pointer;font:inherit;border-radius:8px;border:1px solid #b7c7c9;padding:7px;max-width:100%}
+button:hover{background:#eef6f5}button#demo{color:white;background:#066959}input{accent-color:#007362;min-width:80px;flex:1}
+output{font-size:24px;font-weight:700;min-width:62px}svg,canvas{width:100%;display:block}svg{cursor:crosshair}
+canvas{background:#f5f8f9;border-radius:12px;touch-action:none;cursor:grab;margin:12px 0}
+#values{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+#sums{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;white-space:nowrap;border-bottom:1px solid #e6ebee;padding:7px}td:first-child,th:first-child{text-align:left}
+#msg{color:#856128;font-size:15px}b{color:#007363}
+@media(max-width:850px){.cols{display:block}section{padding:12px}}
+</style>
+<header>FRAGMENTAI &nbsp; / &nbsp; 06 &nbsp; • &nbsp; RELAXED TORSION SCAN</header>
+<h1>What changes as the amide rotates?</h1>
+<p>Follow one turn around the aryl–N bond. Compare the oxygen contact and the approach to the carbonyl carbon at the same torsion.</p>
+<section>
+<div class="flex"><select id="group" aria-label="Isomer and state"></select>
+<button id="zero">0°</button><button id="ninety">90°</button><button id="hundred">100°</button><button id="demo">Show a geometry meeting both limits</button></div>
+<div class="flex" style="margin-top:12px"><output id="deg"></output><input type="range" id="slider" min="0" max="35" step="1" value="0" aria-label="Aryl nitrogen torsion"><small>350°</small></div></section>
+<div class="cols"><section><h2>Lowest sampled energy at each angle</h2>
+<small>Choose a point on any curve. The orange dots mark the selected structure.</small>
+<svg id="chart" viewBox="0 0 600 540"></svg>
+<small>Green bands show the exploratory limits of 3.2 Å and 107.5° ± 15°. The 360° point repeats 0°.</small>
+</section>
+<section><h2>Selected geometry</h2>
+<select id="option" aria-label="Optimization result"></select>
+<canvas width="860" height="500" id="model"></canvas>
+<small>Drag to rotate. <b>Teal</b> shows the aryl–N axis. Dashed lines show the <span style="color:#b64e20">attack gap</span> and <span style="color:#7255ad">H···O distance</span>. Long contacts are drawn for comparison.</small>
+<div id="values"></div><div id="msg"></div></section></div>
+<section id="sums"><h2>Six independent profiles</h2><table><thead><tr><th>Model</th><th>Scan span (kcal/mol)</th><th>Min gap (Å)</th><th>Window hits / 36</th><th>Hits across all starts</th></tr></thead><tbody id="summary"></tbody></table>
+<small>Each profile has its own energy zero. Starts can converge to the same structure. Counts do not represent probabilities.</small></section>
+<section><h2>Reading the experiment</h2>
+<p>Only ortho has the connectivity for the proposed five-membered closure. In the O-protonated model, the hydrogen belongs to the carbonyl oxygen. In the neutral model, the phenolic group donates the hydrogen. Each model keeps its protonation state fixed.</p>
+<p>The selected O···C=O angle has the carbonyl carbon as vertex. The O–H···O angle has H as vertex. A short contact alone cannot establish hydrogen-bond strength. A window hit measures only two geometric conditions.</p>
+<p>Each point takes the lowest energy from the original cluster representatives plus forward and reverse sweeps. Sudden jumps can reflect a switch between minima. The curves do not give reaction barriers, transition states or evidence of bond formation.</p>
+<small id="method"></small></section>
+<script>
+const data=__DATA__, G=data.groups,$=id=>document.getElementById(id),fmt=(v,n=2)=>v.toFixed(n);
+const nameOf=g=>g.iso+' · '+g.state;
+$('group').innerHTML=G.map((g,i)=>'<option value="'+i+'">'+nameOf(g)+'</option>').join('');
+$('method').textContent='RDKit '+data.version+' · MMFF94s · 10° intervals · accepted torsions within 0.05° · energies evaluated without the angle restraint · '+data.failed.length+' rejected starts.';
+$('summary').innerHTML=G.map(g=>{let v=g.frames,w=v.flatMap(f=>f.options);return '<tr><td>'+nameOf(g)+'</td><td>'+fmt(Math.max(...v.map(f=>f.delta)))+'</td><td>'+fmt(Math.min(...v.map(f=>f.gap)),3)+'</td><td>'+v.filter(f=>f.window).length+' / 36</td><td>'+w.filter(f=>f.window).length+' / '+w.length+'</td></tr>'}).join('');
+let g,r,j,rot=.18,tilt=.38;
+const hit=G.flatMap((o,i)=>o.frames.flatMap((f,k)=>f.options.map((a,l)=>[i,k,l,a]))).filter(h=>h[3].window).sort((a,b)=>a[3].delta-b[3].delta)[0];
+$('demo').hidden=!hit;
+function load(step,alt=0){
+ g=G[+$('group').value];j=step;$('slider').value=j;$('deg').textContent=10*j+'°';
+ $('option').innerHTML=g.frames[j].options.map((o,i)=>'<option value="'+i+'">'+(i?'Alternative '+i:'Lowest')+' · '+fmt(o.delta)+' kcal/mol'+(o.window?' · hit':'')+'</option>').join('');
+ $('option').value=alt;render()
+}
+function render(){
+ r=g.frames[j].options[+$('option').value];
+ $('values').innerHTML=[['Relative energy',fmt(r.delta)+' kcal/mol'],['Attack gap',fmt(r.gap,3)+' Å'],['Approach angle',fmt(r.angle,1)+'°'],['H···O distance',fmt(r.HA,3)+' Å'],['O–H···O angle',fmt(r.DHA,1)+'°'],['O···O distance',fmt(r.OO,3)+' Å']].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('');
+ $('msg').textContent=(r.window?'Inside':'Outside')+' geometry window. '+fmt(r.delta-g.frames[j].delta)+' kcal/mol above the best sample at this torsion.';
+ const x=i=>55+i*14.5;
+ let s='';
+ for(const [i,[key,label,top,shade]] of [['delta','Relative energy  /  kcal mol⁻¹',30],['HA','H···O distance  /  Å',8],['gap','Phenolic O···C  /  Å',7,[0,3.2]],['angle','Approach angle  /  degrees',180,[92.5,122.5]]].entries()){
+ const y=v=>115+126*i-v*85/top;
+ s+='<text x="55" y="'+(18+126*i)+'" font-size="15" fill="#193344" font-weight="600">'+label+'</text>';
+ if(shade)s+='<rect x="55" width="522" y="'+y(shade[1])+'" height="'+(y(shade[0])-y(shade[1]))+'" fill="#e1f2e7"/>';
+ for(let v of [0,top/2,top])s+='<path d="M55 '+y(v)+'h522" stroke="#dfe8eb"/><text x="44" y="'+(y(v)+5)+'" text-anchor="end" font-size="14" fill="#526776">'+v+'</text>';
+ s+='<polyline points="'+[...g.frames,g.frames[0]].map((v,k)=>x(k)+','+y(v[key])).join(' ')+'" stroke="#076f6b" stroke-width="2.6" fill="none"/><path d="M'+x(j)+' '+y(top)+'v85" stroke="#bb5d29" stroke-dasharray="3 3"/><circle cx="'+x(j)+'" cy="'+y(r[key])+'" r="5" fill="#cb5521"/>';
+ }
+ for(let i=0;i<=36;i+=6)s+='<text x="'+x(i)+'" y="521" text-anchor="middle" fill="#526776">'+i*10+'°</text>';
+ $('chart').innerHTML=s;draw()
+}
+const cv=$('model'),ctx=cv.getContext('2d'),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0),unit=a=>a.map(v=>v/Math.hypot(...a)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+function draw(){
+ const [t,[a,b,c],[d,h,e]]=g.indices,Q=r.xyz,C=Q[t[1]],u=unit(sub(Q[t[2]],C)),w=unit(cross(u,sub(Q[t[0]],C))),v=cross(w,u),co=Math.cos,si=Math.sin;
+ let p=Q.map(q=>{let z0=sub(q,C),x=dot(z0,u),y=dot(z0,v),z=dot(z0,w),k=y*si(tilt)+z*co(tilt);return [x*co(rot)+k*si(rot),z*si(tilt)-y*co(tilt),k*co(rot)-x*si(rot)]});
+ let bounds=[0,1].map(i=>{const z=p.map(q=>q[i]);return [Math.min(...z),Math.max(...z)]});
+ let sc=Math.min(112,...bounds.map(([a,b],i)=>(i?411:766)/(b-a)));
+ p=p.map(([x,y,z])=>[430+sc*(x-(bounds[0][0]+bounds[0][1])/2),250+sc*(y-(bounds[1][0]+bounds[1][1])/2),z]);
+ ctx.clearRect(0,0,860,500);
+ function line(i,j,color,size){ctx.strokeStyle=color;ctx.lineWidth=size;ctx.beginPath();ctx.moveTo(p[i][0],p[i][1]);ctx.lineTo(p[j][0],p[j][1]);ctx.stroke()}
+ for(let [i,k] of g.bonds)line(i,k,'#91a4b2',9);
+ line(t[1],t[2],'#008379',14);ctx.setLineDash([13,8]);line(a,b,'#c85922',5);line(h,e,'#7855b7',5);ctx.setLineDash([]);
+ for(let i of p.map((_,i)=>i).sort((a,b)=>p[a][2]-p[b][2])){
+ let [x,y]=p[i],s=g.symbols[i];
+ ctx.beginPath();ctx.arc(x,y,s=='H'?12:22,0,7);ctx.fillStyle={H:'#fff',C:'#35485a',N:'#3663d2',O:'#db4441'}[s];ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#8197a6';ctx.stroke();
+ if(s!='H'){ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 24px sans-serif';ctx.fillText(s+(i===c&&g.state==='O-protonated'?'+':''),x,y+8)}
+ }
+}
+let drag;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+cv.onpointermove=e=>{if(drag){rot+=(e.clientX-drag[0])*.012;tilt+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()}};
+cv.onlostpointercapture=()=>drag=null;
+$('demo').onclick=()=>{$('group').value=hit[0];load(hit[1],hit[2])};
+$('chart').onclick=e=>{const box=$('chart').getBoundingClientRect();load(Math.max(0,Math.min(36,Math.round(((e.clientX-box.left)*600/box.width-55)/14.5)))%36)};
+$('group').onchange=()=>load(j);$('slider').oninput=()=>load(+$('slider').value);$('option').onchange=render;
+$('zero').onclick=()=>load(0);$('ninety').onclick=()=>load(9);$('hundred').onclick=()=>load(10);load(0)
+</script>
