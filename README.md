@@ -1,7 +1,21 @@
 # FragmentAI
 Tarun Senthil · University of Maryland · December 2026
 
+**Rule-based prediction of tandem mass spectrometry fragmentation pathways**
+
+[Interactive Dashboard](https://tarunsenthilmd-hue.github.io/FragmentAI/FragmentAI.html) · [Research Brief](FragmentAI_Brief.pdf)
+
+![Acetaminophen fragmentation pathways](results/acetaminophen_branches.png)
+
 **Can an accurate fragment mass distinguish two proposed structures?** In the ortho isomer of acetaminophen, a proposed nitrilium ion and a fused ring product both have formula C8H8NO+ and calculated m/z 134.06004. The graph keeps both structures. The peak matcher counts a matching experimental peak only once.
+
+## Positional Isomerism and Fragmentation
+
+![Comparison of positional isomers](results/topology.png)
+
+Two structurally distinct candidate ions share an identical
+calculated m/z of 134.06004, illustrating the limitations of
+accurate mass measurements in structural identification.
 
 ## Start here
 
